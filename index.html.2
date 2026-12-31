@@ -1,0 +1,1163 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Happy New Year, Farah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Pinyon+Script&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold-light: #f4e2bc;
+      --gold-mid: #c8a25a;
+      --gold-dark: #6b4e1e;
+      --lavender-soft: #e6d6ff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #03040a;
+      color: var(--gold-light);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      user-select: none;
+      touch-action: none;
+    }
+
+    #sky {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      z-index: 1;
+    }
+
+    /* Subtle vintage film grain & vignette */
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0.045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 44%, rgba(2, 2, 7, 0.76) 100%);
+    }
+
+    /* Line-by-line letter in the sky */
+    .letter-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 7;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8vw;
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .letter-line {
+      max-width: 780px;
+      font-size: clamp(1.35rem, 3.2vw, 2.35rem);
+      font-weight: 300;
+      font-style: italic;
+      line-height: 1.5;
+      letter-spacing: 0.03em;
+      color: #f9eed8;
+      text-shadow:
+        0 0 26px rgba(196, 155, 255, 0.45),
+        0 2px 16px rgba(0, 0, 0, 0.95),
+        0 0 8px rgba(0, 0, 0, 0.9);
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 1.8s ease, transform 1.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-line.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .letter-line.leaving {
+      opacity: 0;
+      transform: translateY(-16px);
+    }
+
+    /* Subtle final replay + audio controls */
+    .controls {
+      position: fixed;
+      top: 20px;
+      right: 22px;
+      z-index: 20;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      background: rgba(8, 10, 18, 0.48);
+      border: 1px solid rgba(200, 162, 90, 0.35);
+      color: rgba(244, 226, 188, 0.82);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      padding: 7px 14px;
+      cursor: pointer;
+      backdrop-filter: blur(4px);
+      transition: border-color 0.25s, color 0.25s, opacity 0.9s;
+    }
+
+    .btn:hover {
+      border-color: rgba(230, 214, 255, 0.85);
+      color: #fff6e8;
+    }
+
+    .btn.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .sky-hint {
+      position: fixed;
+      left: 50%;
+      bottom: 6%;
+      transform: translateX(-50%);
+      z-index: 6;
+      font-size: 0.76rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: rgba(230, 214, 255, 0.48);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 2s ease;
+      text-align: center;
+      width: 90%;
+    }
+
+    .sky-hint.visible {
+      opacity: 1;
+    }
+
+    /* Crimson Velvet Curtains */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      pointer-events: none;
+    }
+
+    .curtain {
+      position: relative;
+      width: 50.6%;
+      height: 100%;
+      overflow: hidden;
+      will-change: transform;
+      transition: transform 2.6s cubic-bezier(0.76, 0, 0.18, 1);
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(11, 2, 4, 0.9) 0%,
+          rgba(62, 16, 24, 0.62) 4.2%,
+          rgba(25, 6, 10, 0.9) 8.5%,
+          rgba(82, 22, 32, 0.56) 13%,
+          rgba(12, 2, 4, 0.94) 17.5%
+        ),
+        linear-gradient(180deg, #0b0103 0%, #2c0910 36%, #180408 78%, #070102 100%);
+      box-shadow: inset 0 0 130px rgba(0, 0, 0, 0.85);
+    }
+
+    .curtain::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse at 50% 22%, rgba(220, 175, 105, 0.08), transparent 62%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.6) 0%, transparent 16%, transparent 84%, rgba(0, 0, 0, 0.78) 100%);
+    }
+
+    .curtain-left {
+      border-right: 1px solid rgba(200, 162, 90, 0.3);
+      box-shadow: inset -36px 0 68px rgba(0, 0, 0, 0.8);
+    }
+
+    .curtain-right {
+      margin-left: -1.2%;
+      border-left: 1px solid rgba(200, 162, 90, 0.22);
+      box-shadow: inset 36px 0 68px rgba(0, 0, 0, 0.8);
+    }
+
+    .trim {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 15px;
+      background: linear-gradient(90deg, #4b3514, #c9a35b, #694c1d, #e7cc92, #4b3514);
+      border-top: 1px solid rgba(255, 236, 192, 0.35);
+      opacity: 0.78;
+    }
+
+    .stage.open .curtain-left {
+      transform: translateX(-105%) skewX(-1.4deg);
+    }
+
+    .stage.open .curtain-right {
+      transform: translateX(105%) skewX(1.4deg);
+    }
+
+    /* Intro text on curtain */
+    .intro-title {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      pointer-events: none;
+      padding-bottom: 10vh;
+      transition: opacity 0.9s ease, transform 1.1s ease;
+    }
+
+    .intro-title.hidden {
+      opacity: 0;
+      transform: translateY(-14px);
+    }
+
+    .intro-title .year {
+      font-size: 0.86rem;
+      letter-spacing: 0.48em;
+      text-transform: uppercase;
+      color: rgba(200, 162, 90, 0.76);
+      margin-bottom: 10px;
+    }
+
+    .intro-title h1 {
+      font-family: 'Pinyon Script', cursive;
+      font-size: clamp(3.1rem, 9.5vw, 6.4rem);
+      font-weight: 400;
+      color: var(--gold-light);
+      text-shadow:
+        0 2px 22px rgba(200, 162, 90, 0.35),
+        0 4px 16px rgba(0, 0, 0, 0.92);
+      line-height: 1.06;
+    }
+
+    .intro-title .instruction {
+      margin-top: 18px;
+      font-size: 0.8rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(244, 226, 188, 0.56);
+      animation: softPulse 2.8s ease-in-out infinite;
+    }
+
+    @keyframes softPulse {
+      0%, 100% { opacity: 0.32; }
+      50% { opacity: 0.85; }
+    }
+
+    /* Realistic Interactive Rope Canvas Overlay */
+    #ropeCanvas {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 15;
+      pointer-events: auto;
+      cursor: grab;
+      transition: opacity 0.9s ease;
+    }
+
+    #ropeCanvas.grabbing {
+      cursor: grabbing;
+    }
+
+    #ropeCanvas.done {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <!-- Put "love-story.mp3" (Indila - Love Story, main part trimmed or full) in the same folder -->
+  <audio id="bgMusic" src="./love-story.mp3" loop preload="auto"></audio>
+
+  <canvas id="sky"></canvas>
+  <div class="grain"></div>
+  <div class="vignette"></div>
+
+  <div class="letter-stage">
+    <div class="letter-line" id="letterLine"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn hidden" id="replayBtn">Replay Note</button>
+    <button class="btn" id="muteBtn">Sound: On</button>
+  </div>
+
+  <div class="sky-hint" id="skyHint">Tap anywhere in the sky to launch fireworks</div>
+
+  <div class="stage" id="stage">
+    <div class="curtain curtain-left"><div class="trim"></div></div>
+    <div class="curtain curtain-right"><div class="trim"></div></div>
+  </div>
+
+  <div class="intro-title" id="introTitle">
+    <div class="year">For Farah</div>
+    <h1>Happy New Year</h1>
+    <div class="instruction">Pull the golden rope</div>
+  </div>
+
+  <canvas id="ropeCanvas" aria-label="Pull the golden rope to open the curtain"></canvas>
+
+  <script>
+    /* ========================
+       1. LETTER LINES (CORRECTED)
+       ======================== */
+    const letterLines = [
+      "The past year, 2026, was truly different.",
+      "We created some of the most beautiful and precious memories of our lives.",
+      "After everything, I am deeply grateful to you for all that you are, my beloved.",
+      "I have the utmost respect for everything you have done.",
+      "I am so happy to begin another new year with you.",
+      "I pray from the bottom of my heart that this year we will make many more memories together.",
+      "We will stay by each other's side through every single moment — promise?",
+      "I will try my very best to make every day joyful for you.",
+      "Once more, I am grateful to you, I have fallen in love with you even more deeply, and I hold you in the highest respect.",
+      "Happy New Year, Farah."
+    ];
+
+    const letterEl = document.getElementById('letterLine');
+    const bgMusic = document.getElementById('bgMusic');
+    let letterTimers = [];
+
+    function startLetterSequence() {
+      letterTimers.forEach(t => clearTimeout(t));
+      letterTimers = [];
+      letterEl.classList.remove('visible', 'leaving');
+      letterEl.textContent = '';
+
+      let delay = 0;
+      letterLines.forEach((line, idx) => {
+        const readTime = Math.max(4600, Math.min(7200, line.length * 68));
+        const isLast = idx === letterLines.length - 1;
+
+        letterTimers.push(setTimeout(() => {
+          letterEl.classList.remove('leaving');
+          letterEl.textContent = line;
+          // Force reflow so transition always replays cleanly
+          void letterEl.offsetWidth;
+          letterEl.classList.add('visible');
+
+          // Launch a grand lavender firework on emotional beats
+          if (idx % 2 === 0 || isLast) {
+            launchRocket(W * (0.28 + Math.random() * 0.44), H * (0.18 + Math.random() * 0.2), 'lavender-giant');
+          }
+        }, delay));
+
+        if (!isLast) {
+          letterTimers.push(setTimeout(() => {
+            letterEl.classList.remove('visible');
+            letterEl.classList.add('leaving');
+          }, delay + readTime - 1500));
+        } else {
+          // On final line, also ignite the sky-writing embers above it
+          letterTimers.push(setTimeout(() => {
+            letterEl.classList.remove('visible');
+            letterEl.classList.add('leaving');
+            launchTextFinale();
+          }, delay + 3600));
+        }
+
+        delay += readTime;
+      });
+    }
+
+    /* ========================
+       2. WEB AUDIO + BG MUSIC
+       ======================== */
+    let audioCtx = null;
+    let muted = false;
+    const muteBtn = document.getElementById('muteBtn');
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      if (bgMusic && !muted) {
+        bgMusic.volume = 0.58;
+        bgMusic.play().catch(() => {
+          // Silently ignores if love-story.mp3 hasn't been uploaded yet
+        });
+      }
+    }
+
+    muteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      muted = !muted;
+      muteBtn.textContent = muted ? 'Sound: Off' : 'Sound: On';
+      if (bgMusic) {
+        bgMusic.muted = muted;
+      }
+    });
+
+    function createNoiseBuffer(duration) {
+      const sampleRate = audioCtx.sampleRate;
+      const length = Math.floor(sampleRate * duration);
+      const buffer = audioCtx.createBuffer(1, length, sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = Math.random() * 2 - 1;
+      }
+      return buffer;
+    }
+
+    function playCurtainWhoosh() {
+      if (muted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const src = audioCtx.createBufferSource();
+      src.buffer = createNoiseBuffer(1.8);
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(160, now);
+      filter.frequency.exponentialRampToValueAtTime(420, now + 0.6);
+      filter.frequency.exponentialRampToValueAtTime(110, now + 1.8);
+      filter.Q.value = 1.2;
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.12, now + 0.35);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 1.8);
+
+      src.connect(filter).connect(gain).connect(audioCtx.destination);
+      src.start(now);
+    }
+
+    function playRocketLaunch() {
+      if (muted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const src = audioCtx.createBufferSource();
+      src.buffer = createNoiseBuffer(0.65);
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'highpass';
+      filter.frequency.setValueAtTime(900, now);
+      filter.frequency.exponentialRampToValueAtTime(2400, now + 0.55);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.025, now + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+
+      src.connect(filter).connect(gain).connect(audioCtx.destination);
+      src.start(now);
+    }
+
+    function playExplosion(intensity = 1, hasCrackle = false) {
+      if (muted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+
+      const osc = audioCtx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(90 * (0.85 + Math.random() * 0.3), now);
+      osc.frequency.exponentialRampToValueAtTime(24, now + 0.65);
+
+      const boomGain = audioCtx.createGain();
+      boomGain.gain.setValueAtTime(0.18 * intensity, now);
+      boomGain.gain.exponentialRampToValueAtTime(0.001, now + 0.72);
+
+      osc.connect(boomGain).connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.75);
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = createNoiseBuffer(0.95);
+
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(1250, now);
+      filter.frequency.exponentialRampToValueAtTime(190, now + 0.9);
+
+      const noiseGain = audioCtx.createGain();
+      noiseGain.gain.setValueAtTime(0.14 * intensity, now);
+      noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 0.92);
+
+      src.connect(filter).connect(noiseGain).connect(audioCtx.destination);
+      src.start(now);
+
+      if (hasCrackle) {
+        const pops = 8 + Math.floor(Math.random() * 6);
+        for (let i = 0; i < pops; i++) {
+          const delay = 0.25 + Math.random() * 0.9;
+          const pSrc = audioCtx.createBufferSource();
+          pSrc.buffer = createNoiseBuffer(0.045);
+
+          const pFilter = audioCtx.createBiquadFilter();
+          pFilter.type = 'bandpass';
+          pFilter.frequency.value = 1800 + Math.random() * 2200;
+          pFilter.Q.value = 2;
+
+          const pGain = audioCtx.createGain();
+          pGain.gain.setValueAtTime(0.04 * intensity, now + delay);
+          pGain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.045);
+
+          pSrc.connect(pFilter).connect(pGain).connect(audioCtx.destination);
+          pSrc.start(now + delay);
+        }
+      }
+    }
+
+    function playFinaleShimmer() {
+      if (muted || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      for (let i = 0; i < 16; i++) {
+        const delay = i * 0.09 + Math.random() * 0.06;
+        const src = audioCtx.createBufferSource();
+        src.buffer = createNoiseBuffer(0.08);
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.value = 2200 + Math.random() * 2400;
+        filter.Q.value = 2.5;
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.032, now + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + delay + 0.08);
+
+        src.connect(filter).connect(gain).connect(audioCtx.destination);
+        src.start(now + delay);
+      }
+    }
+
+    /* ========================
+       3. REALISTIC ROPE PHYSICS
+       ======================== */
+    const ropeCanvas = document.getElementById('ropeCanvas');
+    const rctx = ropeCanvas.getContext('2d');
+    const stage = document.getElementById('stage');
+    const introTitle = document.getElementById('introTitle');
+    const skyHint = document.getElementById('skyHint');
+    const replayBtn = document.getElementById('replayBtn');
+
+    let RW = ropeCanvas.width = window.innerWidth;
+    let RH = ropeCanvas.height = window.innerHeight;
+    let opened = false;
+
+    const anchorX = () => RW - Math.max(46, Math.min(120, RW * 0.1));
+    const ropeSegments = 12;
+    const baseSegLen = 18;
+    let nodes = [];
+    let dragging = false;
+    let pullStartY = 0;
+    let pulledEnough = false;
+
+    function initRope() {
+      const ax = anchorX();
+      nodes = [];
+      for (let i = 0; i <= ropeSegments; i++) {
+        nodes.push({ x: ax, y: i * baseSegLen, oldX: ax, oldY: i * baseSegLen });
+      }
+    }
+    initRope();
+
+    function updateRopePhysics() {
+      if (opened) return;
+      const ax = anchorX();
+      const gravity = 0.65;
+      const damping = 0.985;
+      const sway = dragging ? 0 : Math.sin(performance.now() * 0.0015) * 0.08;
+
+      for (let i = 1; i < nodes.length; i++) {
+        const n = nodes[i];
+        const vx = (n.x - n.oldX) * damping;
+        const vy = (n.y - n.oldY) * damping;
+        n.oldX = n.x;
+        n.oldY = n.y;
+        if (!(dragging && i === nodes.length - 1)) {
+          n.x += vx + sway;
+          n.y += vy + gravity;
+        }
+      }
+
+      const stretchLen = dragging ? baseSegLen * 1.16 : baseSegLen;
+      for (let iter = 0; iter < 6; iter++) {
+        nodes[0].x = ax;
+        nodes[0].y = 0;
+        for (let i = 0; i < nodes.length - 1; i++) {
+          const a = nodes[i];
+          const b = nodes[i + 1];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy) || 0.0001;
+          const diff = (dist - stretchLen) / dist;
+          if (i === 0) {
+            b.x -= dx * diff;
+            b.y -= dy * diff;
+          } else if (dragging && i + 1 === nodes.length - 1) {
+            a.x += dx * diff;
+            a.y += dy * diff;
+          } else {
+            a.x += dx * diff * 0.5;
+            a.y += dy * diff * 0.5;
+            b.x -= dx * diff * 0.5;
+            b.y -= dy * diff * 0.5;
+          }
+        }
+      }
+    }
+
+    function drawRope() {
+      rctx.clearRect(0, 0, RW, RH);
+      if (opened) return;
+      updateRopePhysics();
+
+      rctx.save();
+      rctx.lineCap = 'round';
+      rctx.lineJoin = 'round';
+
+      rctx.strokeStyle = 'rgba(0,0,0,0.55)';
+      rctx.lineWidth = 9;
+      rctx.beginPath();
+      rctx.moveTo(nodes[0].x + 5, nodes[0].y);
+      for (let i = 1; i < nodes.length; i++) rctx.lineTo(nodes[i].x + 5, nodes[i].y);
+      rctx.stroke();
+
+      rctx.strokeStyle = '#5a4016';
+      rctx.lineWidth = 7.5;
+      rctx.beginPath();
+      rctx.moveTo(nodes[0].x, nodes[0].y);
+      for (let i = 1; i < nodes.length; i++) rctx.lineTo(nodes[i].x, nodes[i].y);
+      rctx.stroke();
+
+      rctx.setLineDash([7, 7]);
+      rctx.strokeStyle = '#e5c886';
+      rctx.lineWidth = 4.2;
+      rctx.beginPath();
+      rctx.moveTo(nodes[0].x - 1, nodes[0].y);
+      for (let i = 1; i < nodes.length; i++) rctx.lineTo(nodes[i].x - 1, nodes[i].y);
+      rctx.stroke();
+
+      rctx.lineDashOffset = 7;
+      rctx.strokeStyle = '#9f7832';
+      rctx.lineWidth = 3.2;
+      rctx.beginPath();
+      rctx.moveTo(nodes[0].x + 1, nodes[0].y);
+      for (let i = 1; i < nodes.length; i++) rctx.lineTo(nodes[i].x + 1, nodes[i].y);
+      rctx.stroke();
+      rctx.setLineDash([]);
+
+      const tip = nodes[nodes.length - 1];
+      const prev = nodes[nodes.length - 2];
+      const angle = Math.atan2(tip.y - prev.y, tip.x - prev.x) - Math.PI / 2;
+
+      rctx.translate(tip.x, tip.y);
+      rctx.rotate(angle);
+
+      const knotGrad = rctx.createRadialGradient(-3, -3, 1, 0, 0, 10);
+      knotGrad.addColorStop(0, '#f5e2ba');
+      knotGrad.addColorStop(0.6, '#b68e42');
+      knotGrad.addColorStop(1, '#4c3410');
+      rctx.fillStyle = knotGrad;
+      rctx.beginPath();
+      rctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+      rctx.fill();
+
+      const collarGrad = rctx.createLinearGradient(-12, 8, 12, 8);
+      collarGrad.addColorStop(0, '#5a3f16');
+      collarGrad.addColorStop(0.45, '#f2ddae');
+      collarGrad.addColorStop(0.7, '#b58b40');
+      collarGrad.addColorStop(1, '#473110');
+      rctx.fillStyle = collarGrad;
+      rctx.beginPath();
+      rctx.roundRect(-12, 7, 24, 14, 5);
+      rctx.fill();
+
+      for (let s = -12; s <= 12; s += 2.2) {
+        const swayTip = Math.sin(performance.now() * 0.004 + s) * 1.4;
+        rctx.strokeStyle = Math.abs(s) % 4 < 2 ? '#e0bf7a' : '#8d6828';
+        rctx.lineWidth = 1.9;
+        rctx.beginPath();
+        rctx.moveTo(s * 0.9, 20);
+        rctx.quadraticCurveTo(s * 1.15, 50, s * 1.3 + swayTip, 82 + (Math.abs(s) % 3) * 3);
+        rctx.stroke();
+      }
+      rctx.restore();
+    }
+
+    ropeCanvas.addEventListener('pointerdown', (e) => {
+      if (opened) return;
+      initAudio();
+      const tip = nodes[nodes.length - 1];
+      const dist = Math.hypot(e.clientX - tip.x, e.clientY - (tip.y + 30));
+      if (dist < 110 || Math.abs(e.clientX - anchorX()) < 65) {
+        dragging = true;
+        pullStartY = e.clientY;
+        ropeCanvas.classList.add('grabbing');
+        ropeCanvas.setPointerCapture(e.pointerId);
+      }
+    });
+
+    ropeCanvas.addEventListener('pointermove', (e) => {
+      if (!dragging || opened) return;
+      const tip = nodes[nodes.length - 1];
+      tip.x = e.clientX;
+      tip.y = Math.max(80, Math.min(RH - 100, e.clientY));
+      if (e.clientY - pullStartY > 70) {
+        pulledEnough = true;
+        dragging = false;
+        ropeCanvas.classList.remove('grabbing');
+        openCurtains();
+      }
+    });
+
+    ropeCanvas.addEventListener('pointerup', () => {
+      if (!dragging || opened) return;
+      dragging = false;
+      ropeCanvas.classList.remove('grabbing');
+      if (!pulledEnough) openCurtains();
+    });
+
+    /* ========================
+       4. SKY, CLOUDS & FIREWORKS
+       ======================== */
+    const canvas = document.getElementById('sky');
+    const ctx = canvas.getContext('2d');
+    let W = canvas.width = window.innerWidth;
+    let H = canvas.height = window.innerHeight;
+
+    let stars = [];
+    let clouds = [];
+    let rockets = [];
+    let particles = [];
+    let smokePuffs = [];
+    let textParticles = [];
+    let flashAlpha = 0;
+    let flashX = W * 0.5;
+    let flashY = H * 0.3;
+    let flashColor = '230, 210, 255';
+
+    function createSkyAssets() {
+      const starCount = Math.min(340, Math.floor((W * H) / 3800));
+      stars = Array.from({ length: starCount }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H * 0.9,
+        r: Math.random() * 1.45 + 0.25,
+        alpha: Math.random() * 0.65 + 0.2,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.018 + 0.005,
+        color: Math.random() < 0.26 ? '235, 218, 255' : '220, 232, 255'
+      }));
+
+      clouds = Array.from({ length: 6 }, () => ({
+        x: Math.random() * W,
+        y: H * (0.15 + Math.random() * 0.48),
+        w: 220 + Math.random() * 260,
+        h: 45 + Math.random() * 55,
+        vx: 0.08 + Math.random() * 0.12
+      }));
+    }
+    createSkyAssets();
+
+    window.addEventListener('resize', () => {
+      W = canvas.width = window.innerWidth;
+      H = canvas.height = window.innerHeight;
+      RW = ropeCanvas.width = window.innerWidth;
+      RH = ropeCanvas.height = window.innerHeight;
+      createSkyAssets();
+      if (!opened) initRope();
+    });
+
+    const regularPalettes = [
+      ['#fff5dc', '#f5cb78', '#c8832d'],
+      ['#fff1e6', '#ffbc8a', '#c96b45'],
+      ['#f2f5ff', '#b8cff7', '#6c8cc2'],
+      ['#ffeaf0', '#f0a6ba', '#b35c74']
+    ];
+
+    const lavenderPalette = ['#f8f1ff', '#dec2ff', '#b388eb', '#8e62cf'];
+
+    function launchRocket(tx, ty, type = null) {
+      const startX = tx !== undefined ? tx + (Math.random() - 0.5) * 90 : W * (0.14 + Math.random() * 0.72);
+      const targetX = tx !== undefined ? tx : startX + (Math.random() - 0.5) * 90;
+      const targetY = ty !== undefined ? ty : H * (0.16 + Math.random() * 0.34);
+      const isGiantLavender = type === 'lavender-giant';
+      const travelFrames = isGiantLavender ? 52 + Math.random() * 14 : 44 + Math.random() * 16;
+      const gravity = 0.095;
+
+      const vx = (targetX - startX) / travelFrames;
+      const vy = (targetY - (H + 10) - 0.5 * gravity * travelFrames * travelFrames) / travelFrames;
+
+      rockets.push({
+        x: startX,
+        y: H + 10,
+        vx,
+        vy,
+        gravity,
+        life: travelFrames,
+        palette: isGiantLavender
+          ? lavenderPalette
+          : regularPalettes[Math.floor(Math.random() * regularPalettes.length)],
+        type: type || ['peony', 'willow', 'brocade', 'crackle'][Math.floor(Math.random() * 4)],
+        trail: []
+      });
+      playRocketLaunch();
+    }
+
+    function explode(x, y, palette, type) {
+      const isGiantLavender = type === 'lavender-giant';
+      const isWillow = type === 'willow';
+      const isBrocade = type === 'brocade';
+      const isCrackle = type === 'crackle';
+      const count = isGiantLavender ? 210 : isWillow ? 115 : isBrocade ? 130 : 100;
+
+      flashX = x;
+      flashY = y;
+      flashColor = isGiantLavender ? '205, 160, 255' : '255, 228, 182';
+      flashAlpha = Math.min(isGiantLavender ? 0.3 : 0.2, flashAlpha + (isGiantLavender ? 0.24 : 0.13));
+      playExplosion(isGiantLavender ? 1.35 : isBrocade ? 1.1 : 0.9, isGiantLavender || isCrackle || isWillow);
+
+      for (let s = 0; s < (isGiantLavender ? 7 : 4); s++) {
+        smokePuffs.push({
+          x: x + (Math.random() - 0.5) * (isGiantLavender ? 55 : 28),
+          y: y + (Math.random() - 0.5) * (isGiantLavender ? 40 : 20),
+          r: isGiantLavender ? 28 + Math.random() * 32 : 16 + Math.random() * 20,
+          vx: (Math.random() - 0.5) * 0.28,
+          vy: -0.15 - Math.random() * 0.2,
+          alpha: isGiantLavender ? 0.16 : 0.12
+        });
+      }
+
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.12;
+        const speed = isGiantLavender
+          ? 2.6 + Math.random() * 6.8
+          : isWillow
+            ? 1.5 + Math.random() * 3.4
+            : isBrocade
+              ? 2.2 + Math.random() * 4.8
+              : 1.9 + Math.random() * 4.4;
+
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          drag: isGiantLavender ? 0.966 : isWillow ? 0.972 : 0.958,
+          gravity: isGiantLavender ? 0.044 : isWillow ? 0.056 : 0.042,
+          alpha: 1,
+          decay: isGiantLavender ? 0.0062 + Math.random() * 0.0038 : isWillow ? 0.0075 + Math.random() * 0.004 : 0.011 + Math.random() * 0.007,
+          size: isGiantLavender ? Math.random() * 2.5 + 1.1 : Math.random() * 1.9 + 0.8,
+          color: i % 3 === 0 ? palette[0] : palette[Math.floor(Math.random() * palette.length)],
+          strobe: (isGiantLavender && Math.random() < 0.35) || (isCrackle && Math.random() < 0.55),
+          phase: Math.random() * Math.PI * 2,
+          trail: []
+        });
+      }
+    }
+
+    function launchTextFinale() {
+      textParticles = [];
+      const off = document.createElement('canvas');
+      off.width = W;
+      off.height = H;
+      const octx = off.getContext('2d');
+
+      const fontSize = Math.max(42, Math.min(116, W * 0.105));
+      octx.clearRect(0, 0, W, H);
+      octx.fillStyle = '#fff';
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.font = `400 ${fontSize}px "Pinyon Script", Georgia, serif`;
+      octx.fillText('Happy New Year, Farah', W / 2, H * 0.44);
+
+      const data = octx.getImageData(0, 0, W, H).data;
+      const step = W < 620 ? 4 : 5;
+      const colors = ['#f8f1ff', '#e5ccff', '#f6d591', '#fff2d8'];
+
+      flashX = W / 2;
+      flashY = H * 0.44;
+      flashColor = '210, 175, 255';
+      flashAlpha = 0.24;
+      playExplosion(1.15, true);
+      playFinaleShimmer();
+
+      for (let y = 0; y < H; y += step) {
+        for (let x = 0; x < W; x += step) {
+          const a = data[(y * W + x) * 4 + 3];
+          if (a > 128 && Math.random() < 0.8) {
+            textParticles.push({
+              x: W / 2 + (Math.random() - 0.5) * 60,
+              y: H * 0.46 + (Math.random() - 0.5) * 40,
+              tx: x + (Math.random() - 0.5) * 1.2,
+              ty: y + (Math.random() - 0.5) * 1.2,
+              vx: 0,
+              vy: 0,
+              phase: 0,
+              timer: 0,
+              hold: 340 + Math.random() * 120,
+              alpha: 0,
+              size: Math.random() * 1.55 + 0.65,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              twinkle: Math.random() * Math.PI * 2
+            });
+          }
+        }
+      }
+      skyHint.classList.add('visible');
+    }
+
+    function drawSky() {
+      const grad = ctx.createLinearGradient(0, 0, 0, H);
+      grad.addColorStop(0, '#020309');
+      grad.addColorStop(0.55, '#070816');
+      grad.addColorStop(0.84, '#131026');
+      grad.addColorStop(1, '#1d1628');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, H);
+
+      const horizon = ctx.createLinearGradient(0, H * 0.78, 0, H);
+      horizon.addColorStop(0, 'rgba(175, 130, 225, 0)');
+      horizon.addColorStop(1, 'rgba(160, 115, 200, 0.08)');
+      ctx.fillStyle = horizon;
+      ctx.fillRect(0, H * 0.78, W, H * 0.22);
+
+      for (const c of clouds) {
+        c.x += c.vx;
+        if (c.x - c.w > W) c.x = -c.w;
+        const cg = ctx.createRadialGradient(c.x, c.y, 10, c.x, c.y, c.w * 0.6);
+        cg.addColorStop(0, `rgba(48, 42, 74, ${0.06 + flashAlpha * 0.2})`);
+        cg.addColorStop(1, 'rgba(10, 12, 24, 0)');
+        ctx.fillStyle = cg;
+        ctx.beginPath();
+        ctx.ellipse(c.x, c.y, c.w, c.h, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      const t = performance.now() * 0.001;
+      for (const s of stars) {
+        const twinkle = 0.62 + 0.38 * Math.sin(t * (1 + s.speed * 35) + s.phase);
+        ctx.fillStyle = `rgba(${s.color}, ${s.alpha * twinkle})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (flashAlpha > 0.003) {
+        const fg = ctx.createRadialGradient(flashX, flashY, 10, flashX, flashY, W * 0.5);
+        fg.addColorStop(0, `rgba(${flashColor}, ${flashAlpha})`);
+        fg.addColorStop(1, `rgba(${flashColor}, 0)`);
+        ctx.fillStyle = fg;
+        ctx.fillRect(0, 0, W, H);
+        flashAlpha *= 0.89;
+      }
+    }
+
+    function animate() {
+      drawSky();
+      drawRope();
+
+      for (let i = smokePuffs.length - 1; i >= 0; i--) {
+        const sm = smokePuffs[i];
+        sm.x += sm.vx;
+        sm.y += sm.vy;
+        sm.r += 0.3;
+        sm.alpha -= 0.0014;
+        if (sm.alpha <= 0) {
+          smokePuffs.splice(i, 1);
+          continue;
+        }
+        const sg = ctx.createRadialGradient(sm.x, sm.y, 2, sm.x, sm.y, sm.r);
+        sg.addColorStop(0, `rgba(195, 185, 210, ${sm.alpha})`);
+        sg.addColorStop(1, 'rgba(60, 55, 75, 0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(sm.x, sm.y, sm.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.trail.push({ x: r.x, y: r.y });
+        if (r.trail.length > 12) r.trail.shift();
+
+        r.vy += r.gravity;
+        r.x += r.vx;
+        r.y += r.vy;
+        r.life--;
+
+        for (let j = 0; j < r.trail.length; j++) {
+          const p = r.trail[j];
+          const a = (j / r.trail.length) * 0.72;
+          ctx.fillStyle = r.type === 'lavender-giant'
+            ? `rgba(225, 195, 255, ${a})`
+            : `rgba(255, 224, 168, ${a})`;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r.type === 'lavender-giant' ? 1.9 : 1.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (r.life <= 0) {
+          explode(r.x, r.y, r.palette, r.type);
+          rockets.splice(i, 1);
+        }
+      }
+
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.trail.push({ x: p.x, y: p.y });
+        if (p.trail.length > 8) p.trail.shift();
+
+        p.vx *= p.drag;
+        p.vy = p.vy * p.drag + p.gravity;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= p.decay;
+        p.phase += 0.3;
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        const flicker = p.strobe ? (Math.sin(p.phase * 2.2) > 0.2 ? 1 : 0.18) : (0.8 + 0.2 * Math.sin(p.phase));
+        const a = Math.max(0, p.alpha * flicker);
+
+        if (p.trail.length > 1) {
+          ctx.strokeStyle = p.color;
+          ctx.globalAlpha = a * 0.38;
+          ctx.lineWidth = p.size * 0.85;
+          ctx.beginPath();
+          ctx.moveTo(p.trail[0].x, p.trail[0].y);
+          for (let j = 1; j < p.trail.length; j++) {
+            ctx.lineTo(p.trail[j].x, p.trail[j].y);
+          }
+          ctx.stroke();
+        }
+
+        ctx.globalAlpha = a;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      for (let i = textParticles.length - 1; i >= 0; i--) {
+        const p = textParticles[i];
+        p.timer++;
+        p.twinkle += 0.18;
+
+        if (p.phase === 0) {
+          p.x += (p.tx - p.x) * 0.068;
+          p.y += (p.ty - p.y) * 0.068;
+          p.alpha = Math.min(1, p.alpha + 0.048);
+          if (Math.hypot(p.tx - p.x, p.ty - p.y) < 1.2) {
+            p.phase = 1;
+            p.timer = 0;
+          }
+        } else if (p.phase === 1) {
+          p.x = p.tx + Math.sin(p.twinkle * 0.5) * 0.45;
+          p.y = p.ty + Math.cos(p.twinkle * 0.4) * 0.45;
+          if (p.timer > p.hold) {
+            p.phase = 2;
+            p.vx = (Math.random() - 0.5) * 0.6;
+            p.vy = -0.1 + Math.random() * 0.5;
+          }
+        } else {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.01;
+          p.alpha -= 0.005;
+          if (p.alpha <= 0) {
+            textParticles.splice(i, 1);
+            continue;
+          }
+        }
+
+        const shimmer = 0.72 + 0.28 * Math.sin(p.twinkle);
+        ctx.globalAlpha = Math.max(0, p.alpha * shimmer);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    function openCurtains() {
+      if (opened) return;
+      opened = true;
+      initAudio();
+      playCurtainWhoosh();
+
+      introTitle.classList.add('hidden');
+      ropeCanvas.classList.add('done');
+      stage.classList.add('open');
+
+      // Opening volley with big lavender bursts
+      setTimeout(() => launchRocket(W * 0.26, H * 0.34, 'willow'), 950);
+      setTimeout(() => launchRocket(W * 0.50, H * 0.24, 'lavender-giant'), 1550);
+      setTimeout(() => launchRocket(W * 0.76, H * 0.32, 'brocade'), 2200);
+
+      // Start the line-by-line note in the sky
+      setTimeout(() => {
+        startLetterSequence();
+        replayBtn.classList.remove('hidden');
+      }, 3200);
+
+      // Continuous ambient fireworks mixing regular + giant lavender bursts
+      setInterval(() => {
+        const r = Math.random();
+        if (r < 0.32) {
+          launchRocket(undefined, H * (0.18 + Math.random() * 0.22), 'lavender-giant');
+        } else if (r < 0.85) {
+          launchRocket();
+        }
+      }, 2100);
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (!opened) return;
+      initAudio();
+      launchRocket(e.clientX, e.clientY, Math.random() < 0.45 ? 'lavender-giant' : null);
+    });
+
+    replayBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      initAudio();
+      startLetterSequence();
+    });
+  </script>
+</body>
+</html>
